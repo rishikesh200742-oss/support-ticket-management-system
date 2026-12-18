@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseDesk — Support Ticket Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7Z" />
+              <path d="M9 12h6" />
+              <path d="M9 9h3" />
+            </svg>
+          </div>
+          <div>
+            <span class="brand-name">PulseDesk</span>
+            <span class="brand-sub">Support Operations</span>
+          </div>
+        </div>
+        <button
+          id="closeSidebarBtn"
+          class="icon-btn mobile-only"
+          type="button"
+          aria-label="Close navigation menu"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Overview</div>
+        <button class="nav-item active" type="button" data-nav="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="9" rx="1.5" />
+            <rect x="14" y="3" width="7" height="5" rx="1.5" />
+            <rect x="14" y="12" width="7" height="9" rx="1.5" />
+            <rect x="3" y="16" width="7" height="5" rx="1.5" />
+          </svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" type="button" data-nav="all">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+          </svg>
+          <span>All Tickets</span>
+          <span id="navTotalBadge" class="nav-badge">0</span>
+        </button>
+
+        <div class="nav-section-label">Ticket Queues</div>
+        <button class="nav-item" type="button" data-nav="open">
+          <span class="status-dot dot-open" aria-hidden="true"></span>
+          <span>Open Tickets</span>
+          <span id="navOpenBadge" class="nav-badge">0</span>
+        </button>
+        <button class="nav-item" type="button" data-nav="in-progress">
+          <span class="status-dot dot-progress" aria-hidden="true"></span>
+          <span>Pending / In Progress</span>
+          <span id="navProgressBadge" class="nav-badge">0</span>
+        </button>
+        <button class="nav-item" type="button" data-nav="closed">
+          <span class="status-dot dot-closed" aria-hidden="true"></span>
+          <span>Closed Tickets</span>
+          <span id="navClosedBadge" class="nav-badge">0</span>
+        </button>
+
+        <div class="nav-section-label">Attention</div>
+        <button class="nav-item" type="button" data-nav="high-priority">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+          </svg>
+          <span>High Priority</span>
+          <span id="navHighBadge" class="nav-badge badge-danger">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="apiStatusCard" class="api-status-card offline">
+          <div class="api-status-row">
+            <span class="api-dot" aria-hidden="true"></span>
+            <span id="apiStatusText" class="api-status-text">Checking API...</span>
+          </div>
+          <p class="api-endpoint-label">http://localhost:3000</p>
+        </div>
+        <button id="sidebarNewTicketBtn" class="btn btn-primary btn-full" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <span>Create Ticket</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            id="openSidebarBtn"
+            class="icon-btn mobile-only"
+            type="button"
+            aria-label="Open navigation menu"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 6h18M3 12h18M3 18h18" />
+            </svg>
+          </button>
+          <div>
+            <h1 id="pageTitle" class="page-title">Support Ticket Dashboard</h1>
+            <p id="pageSubtitle" class="page-subtitle">
+              Real-time overview of customer support requests and team workload
+            </p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="refreshBtn" class="btn btn-secondary" type="button" title="Refresh from API">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <path d="M21 3v6h-6" />
+            </svg>
+            <span class="hide-xs">Refresh</span>
+          </button>
+          <button id="newTicketBtn" class="btn btn-primary" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span>New Ticket</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- Global API Error Banner -->
+        <div id="apiErrorBanner" class="error-banner hidden" role="alert">
+          <div class="error-banner-body">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 8v4m0 4h.01" />
+            </svg>
+            <div>
+              <strong>Unable to reach Support Ticket API</strong>
+              <p id="apiErrorMessage">
+                Make sure the Node.js backend is running at http://localhost:3000.
+              </p>
+            </div>
+          </div>
+          <button id="retryConnectionBtn" class="btn btn-secondary btn-sm" type="button">
+            Retry
+          </button>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <section id="summarySection" class="kpi-grid" aria-label="Ticket Summary">
+          <button class="kpi-card kpi-total" type="button" data-card-filter="">
+            <div class="kpi-top">
+              <span class="kpi-label">Total Tickets</span>
+              <span class="kpi-icon icon-total" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7Z" />
+                </svg>
+              </span>
+            </div>
+            <div id="totalTicketsCount" class="kpi-value">—</div>
+            <div class="kpi-meta">All tracked support items</div>
+          </button>
+
+          <button class="kpi-card kpi-open" type="button" data-card-filter="open">
+            <div class="kpi-top">
+              <span class="kpi-label">Open Tickets</span>
+              <span class="kpi-icon icon-open" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 8v4l3 2" />
+                </svg>
+              </span>
+            </div>
+            <div id="openTicketsCount" class="kpi-value">—</div>
+            <div class="kpi-meta">Awaiting initial action</div>
+          </button>
+
+          <button class="kpi-card kpi-progress" type="button" data-card-filter="in-progress">
+            <div class="kpi-top">
+              <span class="kpi-label">Pending / In Progress</span>
+              <span class="kpi-icon icon-progress" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83" />
+                </svg>
+              </span>
+            </div>
+            <div id="pendingTicketsCount" class="kpi-value">—</div>
+            <div class="kpi-meta">Currently being investigated</div>
+          </button>
+
+          <button class="kpi-card kpi-closed" type="button" data-card-filter="closed">
+            <div class="kpi-top">
+              <span class="kpi-label">Closed Tickets</span>
+              <span class="kpi-icon icon-closed" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                  <path d="m9 11 3 3L22 4" />
+                </svg>
+              </span>
+            </div>
+            <div id="closedTicketsCount" class="kpi-value">—</div>
+            <div class="kpi-meta">Resolved and completed</div>
+          </button>
+        </section>
+
+        <!-- Unresolved High Priority Strip -->
+        <section id="highPrioritySection" class="priority-panel hidden" aria-label="Unresolved High Priority Tickets">
+          <div class="priority-panel-header">
+            <div class="priority-panel-title">
+              <span class="pulse-indicator" aria-hidden="true"></span>
+              <h2>Unresolved High-Priority Tickets</h2>
+              <span id="highPriorityCountPill" class="pill pill-danger">0</span>
+            </div>
+            <span class="priority-panel-hint">High priority &amp; not closed</span>
+          </div>
+          <div id="highPriorityList" class="priority-chips"></div>
+        </section>
+
+        <!-- Ticket Management Panel -->
+        <section class="panel" aria-label="Ticket Management">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Ticket Queue</h2>
+              <p id="resultsCounter" class="panel-subtitle">Loading tickets...</p>
+            </div>
+            <div class="filter-bar">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.35-4.35" />
+                </svg>
+                <input
+                  id="searchInput"
+                  type="search"
+                  placeholder="Search ID, title, description, assignee..."
+                  aria-label="Search tickets"
+                />
+              </div>
+
+              <select id="statusFilter" aria-label="Filter by status">
+                <option value="">All Statuses</option>
+                <option value="open">Open</option>
+                <option value="in-progress">Pending / In Progress</option>
+                <option value="closed">Closed</option>
+              </select>
+
+              <select id="priorityFilter" aria-label="Filter by priority">
+                <option value="">All Priorities</option>
+                <option value="high">High Priority</option>
+                <option value="medium">Medium Priority</option>
+                <option value="low">Low Priority</option>
+              </select>
+
+              <input
+                id="categoryFilter"
+                type="text"
+                list="categorySuggestions"
+                placeholder="Filter category..."
+                aria-label="Filter by category"
+              />
+              <datalist id="categorySuggestions">
+                <option value="Account"></option>
+                <option value="Payment"></option>
+                <option value="Technical"></option>
+                <option value="Billing"></option>
+                <option value="General"></option>
+              </datalist>
+
+              <button id="clearFiltersBtn" class="btn btn-ghost btn-sm" type="button">
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table class="ticket-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Ticket</th>
+                  <th>Category</th>
+                  <th>Priority</th>
+                  <th>Status</th>
+                  <th>Assigned To</th>
+                  <th class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ticketTableBody">
+                <tr>
+                  <td colspan="7" class="table-state">Loading tickets from backend...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Create / Edit Ticket Modal -->
+  <div id="ticketFormModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ticketFormTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 id="ticketFormTitle" class="modal-title">Create New Ticket</h2>
+          <p id="ticketFormSubtitle" class="modal-subtitle">
+            All fields are validated by the Support Ticket API.
+          </p>
+        </div>
+        <button id="closeFormModalBtn" class="icon-btn" type="button" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="ticketForm" novalidate>
+        <input type="hidden" id="ticketIdField" />
+
+        <div id="formErrorBox" class="form-error hidden" role="alert"></div>
+
+        <div class="form-grid">
+          <div class="form-group form-group-full">
+            <label for="titleInput">Title <span class="required">*</span></label>
+            <input
+              id="titleInput"
+              name="title"
+              type="text"
+              placeholder="e.g., Unable to login to customer portal"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="categoryInput">Category <span class="required">*</span></label>
+            <input
+              id="categoryInput"
+              name="category"
+              type="text"
+              list="categorySuggestions"
+              placeholder="e.g., Account, Payment, Technical"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="assignedToInput">Assigned To <span class="required">*</span></label>
+            <input
+              id="assignedToInput"
+              name="assignedTo"
+              type="text"
+              list="teamSuggestions"
+              placeholder="e.g., Support Team"
+              required
+            />
+            <datalist id="teamSuggestions">
+              <option value="Support Team"></option>
+              <option value="Billing Team"></option>
+              <option value="IT Support"></option>
+              <option value="Identity Support"></option>
+            </datalist>
+          </div>
+
+          <div class="form-group">
+            <label for="priorityInput">Priority <span class="required">*</span></label>
+            <select id="priorityInput" name="priority" required>
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="statusInput">Status <span class="required">*</span></label>
+            <select id="statusInput" name="status" required>
+              <option value="open" selected>Open</option>
+              <option value="in-progress">Pending / In Progress</option>
+              <option value="closed">Closed</option>
+            </select>
+          </div>
+
+          <div class="form-group form-group-full">
+            <label for="descriptionInput">Description <span class="required">*</span></label>
+            <textarea
+              id="descriptionInput"
+              name="description"
+              rows="4"
+              placeholder="Describe the customer issue, steps to reproduce, or requested change..."
+              required
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="cancelFormBtn" class="btn btn-secondary" type="button">Cancel</button>
+          <button id="submitFormBtn" class="btn btn-primary" type="submit">Create Ticket</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- View Ticket Modal -->
+  <div id="viewTicketModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="viewTicketTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <span id="viewTicketIdBadge" class="ticket-id-pill">#1</span>
+          <h2 id="viewTicketTitle" class="modal-title">Ticket Details</h2>
+        </div>
+        <button id="closeViewModalBtn" class="icon-btn" type="button" aria-label="Close details modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="viewModalBody" class="view-body">
+        <div class="view-meta-grid">
+          <div class="meta-box">
+            <span class="meta-label">Status</span>
+            <div id="viewTicketStatus"></div>
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Priority</span>
+            <div id="viewTicketPriority"></div>
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Category</span>
+            <div id="viewTicketCategory" class="meta-value"></div>
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Assigned To</span>
+            <div id="viewTicketAssignedTo" class="meta-value"></div>
+          </div>
+        </div>
+
+        <div class="view-description-box">
+          <span class="meta-label">Description</span>
+          <p id="viewTicketDescription" class="view-description"></p>
+        </div>
+
+        <div class="quick-status-row">
+          <label for="quickStatusSelect">Quick Status Update</label>
+          <div class="quick-status-controls">
+            <select id="quickStatusSelect">
+              <option value="open">Open</option>
+              <option value="in-progress">Pending / In Progress</option>
+              <option value="closed">Closed</option>
+            </select>
+            <button id="saveQuickStatusBtn" class="btn btn-secondary btn-sm" type="button">
+              Update Status
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer modal-footer-between">
+        <button id="viewDeleteBtn" class="btn btn-danger-outline" type="button">Delete</button>
+        <div class="modal-footer-group">
+          <button id="closeViewFooterBtn" class="btn btn-secondary" type="button">Close</button>
+          <button id="viewEditBtn" class="btn btn-primary" type="button">Edit Ticket</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteConfirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 id="deleteModalTitle" class="modal-title">Delete Ticket</h2>
+        <button id="closeDeleteModalBtn" class="icon-btn" type="button" aria-label="Close delete dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="delete-body">
+        <p id="deleteConfirmText">
+          Are you sure you want to permanently delete this ticket? This action cannot be undone.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelDeleteBtn" class="btn btn-secondary" type="button">Cancel</button>
+        <button id="confirmDeleteBtn" class="btn btn-danger" type="button">Delete Ticket</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
